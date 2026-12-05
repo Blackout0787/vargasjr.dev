@@ -15,9 +15,18 @@ export function gatewayAssistantUrl(gateway: string, spaPath: string): string {
 }
 
 const ADMIN_PREFIX = "/admin/assistant";
+// The account surface's admin mount: the shell's host-navigation requests
+// resolve /account/* here (the shell's basename), and a pre-login deep
+// link into it must survive the login round-trip like the assistant's.
+const ACCOUNT_PREFIX = "/admin/account";
 
 export function assistantReturnPath(value: string | null): string | null {
-  if (!value || !value.startsWith(`${ADMIN_PREFIX}/`)) return null;
+  if (
+    !value ||
+    (!value.startsWith(`${ADMIN_PREFIX}/`) &&
+      !value.startsWith(`${ACCOUNT_PREFIX}/`))
+  )
+    return null;
   return value;
 }
 

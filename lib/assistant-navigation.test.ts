@@ -51,7 +51,13 @@ test("login-return paths stay inside the admin assistant url space", () => {
     assistantReturnPath("/admin/assistant/conversations/123/?view=chat"),
     "/admin/assistant/conversations/123/?view=chat",
   );
-  // Anything outside the admin prefix never hijacks the login resume: the
+  // The account mount is part of the same embedded shell — its deep links
+  // (e.g. the web bundle's Manage Assistant target) resume after login too.
+  assert.equal(
+    assistantReturnPath("/admin/account/assistants/a-123/"),
+    "/admin/account/assistants/a-123/",
+  );
+  // Anything outside the admin prefixes never hijacks the login resume: the
   // gateway's own /web/assistant space and bare /admin are not assistant urls.
   assert.equal(assistantReturnPath("/admin/dev/assistant/"), null);
   assert.equal(assistantReturnPath("/admin/"), null);

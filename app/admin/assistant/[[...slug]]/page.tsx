@@ -1,4 +1,4 @@
-import { CadetAssistant } from "./cadet-assistant";
+import { CadetAssistant } from "@/components/cadet-assistant";
 
 export default function AssistantPage() {
   // basename /admin puts the desktop shell's own /assistant route at
