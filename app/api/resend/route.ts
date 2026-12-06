@@ -120,7 +120,21 @@ async function handleFilterRequest(
   console.log(`[filter@] created filter for ${sender}`);
 }
 
-async function forwardEmail(data: Record<string, unknown>): Promise<void> {
+/**
+ * The display name for a forwarded message's From — the sender's identity
+ * (`"Jane Doe" <jane@x.com>` → `Jane Doe`, bare addresses as themselves),
+ * quote-stripped since the name is re-quoted in the From header.
+ */
+function displayName(originalFrom: string): string {
+  const named = originalFrom.match(/^(.*?)\s*<(.+)>$/);
+  const name = (named ? named[1]! : originalFrom).replace(/["']/g, "").trim();
+  return name || (named ? named[2]! : originalFrom);
+}
+
+async function forwardEmail(
+  data: Record<string, unknown>,
+  to: string,
+): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) throw new Error("RESEND_API_KEY not set");
 
@@ -158,8 +172,16 @@ async function forwardEmail(data: Record<string, unknown>): Promise<void> {
     }
   }
 
-  // Pass the body through as-is — no forwarding headers, no "Fwd:" prefix.
-  // reply_to points back to the original sender so replies go to them.
+  // Resend's send API only sends from verified domains, so the original
+  // sender can't wear the From header directly. The forward instead keeps
+  // them visible in the display name ("Jane via support@mycadet.ai"), tags
+  // the subject with the alias the mail arrived at, and points reply_to
+  // back at them — the trail shows where it landed, replies go to them.
+  const from = `${displayName(originalFrom)} via ${to} <${to}>`;
+  const trail = `[${to}]`;
+  const trailedSubject = subject.startsWith(trail)
+    ? subject
+    : `${trail} ${subject}`;
   const body = html ? { html } : { text: plainText || "(content unavailable)" };
 
   const res = await fetch("https://api.resend.com/emails", {
@@ -169,9 +191,9 @@ async function forwardEmail(data: Record<string, unknown>): Promise<void> {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: VARGAS_ADDRESS,
+      from,
       to: [FORWARD_TO],
-      subject,
+      subject: trailedSubject,
       reply_to: originalFrom,
       ...body,
     }),
@@ -280,9 +302,9 @@ export async function POST(req: NextRequest) {
   }
 
   if (to === VARGAS_ADDRESS || to === SUPPORT_ADDRESS) {
-    await forwardEmail(data);
+    await forwardEmail(data, to);
     console.log(
-      `[resend webhook] forwarded ${messageId} from ${from} → ${FORWARD_TO}`,
+      `[resend webhook] forwarded ${messageId} from ${from} → ${FORWARD_TO} (as ${to})`,
     );
     return NextResponse.json({ ok: true });
   }
