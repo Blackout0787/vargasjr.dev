@@ -32,12 +32,12 @@ export default function Home() {
           </a>{" "}
           · Powered by{" "}
           <a
-            href="https://www.vellum.ai"
+            href="https://mycadet.ai"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:text-primary/80 transition-colors"
           >
-            Vellum
+            Cadet
           </a>
         </p>
 
