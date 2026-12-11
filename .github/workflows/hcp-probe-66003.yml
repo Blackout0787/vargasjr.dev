@@ -1,0 +1,23 @@
+name: hcp-probe-66003
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: hcp-api
+        env:
+          HCP_ACCOUNT: "N4gI5rD1yfWvfg.atlasv1.7yD4uPQExSbSbJpTHY2a6BHvY9GiScuMfNTkFnzXG9IGsYJaN2FgAf4TerCDvZbFHPM"
+          HCP_TEAM: "E4zRI8zJzTp2Kw.atlasv1.NrRRXoQTQRzLakfFb7zik9gHyChMU2hStVnl5sIAOKZyXCCkfl3PvORFz3j83rtnHmg"
+        run: |
+          echo "=== account (account token) ==="
+          curl -sS -m 30 -H "Authorization: Bearer $HCP_ACCOUNT" -H "Content-Type: application/vnd.api+json" https://app.terraform.io/api/v2/account/details | head -c 4000
+          echo
+          echo "=== organizations (account token) ==="
+          curl -sS -m 30 -H "Authorization: Bearer $HCP_ACCOUNT" -H "Content-Type: application/vnd.api+json" "https://app.terraform.io/api/v2/organizations?page%5Bsize%5D=100" | head -c 8000
+          echo
+          echo "=== organizations (team token) ==="
+          curl -sS -m 30 -H "Authorization: Bearer $HCP_TEAM" -H "Content-Type: application/vnd.api+json" "https://app.terraform.io/api/v2/organizations?page%5Bsize%5D=100" | head -c 4000
+          echo
